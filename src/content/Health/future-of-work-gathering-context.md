@@ -1,7 +1,7 @@
 ---
 title: '未来工作：收集那些从未被写下的东西'
 description: '如果一份工作可以远程完成，那么它的输入和输出早已被记录在某处，AI 能学会它。当在线的工作越来越多被自动化，人还剩下什么？Mike Taylor 从 Every 的 Think Week 和首届大会出发，结合自己的写作与自由职业经历，提出一个朴素而锋利的答案：去收集那些从未被写下的语境，而它们只在人与人的面对面里流动。'
-pubDate: '2026-12-08'
+pubDate: '2026-12-20'
 origin_date: '2026-12-08'
 category: 'Health'
 route_category: 'health'
