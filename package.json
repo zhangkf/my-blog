@@ -7,14 +7,15 @@
     "dev": "astro dev",
     "gen-qr": "node scripts/gen-qr.mjs",
     "gen-og": "node scripts/gen-og.mjs",
-    "build": "node scripts/gen-qr.mjs && node scripts/gen-og.mjs && astro build",
+    "build": "node --test scripts/markdown-emphasis.test.mjs && node scripts/gen-qr.mjs && node scripts/gen-og.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "sync": "node scripts/sync-notion.mjs",
     "test:copyright": "node --test scripts/copyright.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:normalize": "node --test scripts/normalize-body.test.mjs"
+    "test:normalize": "node --test scripts/normalize-body.test.mjs",
+    "test:markdown": "node --test scripts/markdown-emphasis.test.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^2.2.15",

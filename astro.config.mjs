@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getContentRoute } from './scripts/content-routing.mjs';
+import fixCjkEmphasis from './scripts/remark-fix-cjk-emphasis.mjs';
 
 const site = 'https://haodu.kaifengzhang.com';
 const archivedPaths = new Set();
@@ -29,6 +30,9 @@ export default defineConfig({
 			filter: (page) => !archivedPaths.has(decodeURIComponent(new URL(page).pathname)),
 		}),
 	],
+	markdown: {
+		remarkPlugins: [fixCjkEmphasis],
+	},
 	// 禁用图片优化，避免构建失败
 	image: {
 		service: {
