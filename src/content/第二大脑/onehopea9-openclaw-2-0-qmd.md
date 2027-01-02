@@ -5,7 +5,7 @@ pubDate: '2026-02-19'
 origin_date: '2026-02-19'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'onehopea9-openclaw-2-0-qmd'
 source: notion
 origin_author: 'onehopeA9'

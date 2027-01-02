@@ -5,7 +5,7 @@ pubDate: '2026-04-12'
 origin_date: '2026-04-12'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'bruceblue-hermes-llm-wiki-obsidian-github'
 source: notion
 origin_author: 'BruceBlue'

@@ -5,7 +5,7 @@ pubDate: '2026-06-30'
 origin_date: '2026-06-30'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'shann-llm-wiki-gbrain'
 source: notion
 origin_author: 'Shann³'

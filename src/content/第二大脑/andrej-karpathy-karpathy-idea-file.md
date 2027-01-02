@@ -5,7 +5,7 @@ pubDate: '2026-04-05'
 origin_date: '2026-04-05'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'andrej-karpathy-karpathy-idea-file'
 source: notion
 origin_author: 'Andrej Karpathy'

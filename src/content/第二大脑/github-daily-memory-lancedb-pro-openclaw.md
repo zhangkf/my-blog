@@ -5,7 +5,7 @@ pubDate: '2026-03-09'
 origin_date: '2026-03-09'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'github-daily-memory-lancedb-pro-openclaw'
 source: notion
 origin_author: 'GitHub_Daily'

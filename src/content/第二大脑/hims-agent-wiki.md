@@ -5,7 +5,7 @@ pubDate: '2026-07-22'
 origin_date: '2026-07-22'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'hims-agent-wiki'
 source: notion
 origin_author: 'hims'

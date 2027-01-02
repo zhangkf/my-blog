@@ -5,7 +5,7 @@ pubDate: '2025-01-02'
 origin_date: '2025-01-02'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'howie-serious-llm-notebooklm'
 source: notion
 origin_author: 'howie_serious'

@@ -5,7 +5,7 @@ pubDate: '2026-11-23'
 origin_date: '2026-11-23'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'alex-vacca-claude-code-gtm'
 source: notion
 origin_author: '*Alex Vacca'

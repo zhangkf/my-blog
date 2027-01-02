@@ -5,7 +5,7 @@ pubDate: '2026-11-20'
 origin_date: '2026-11-20'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'xiaohu-lumimax-karpathy-llm-wiki'
 source: notion
 origin_author: 'xiaohu'

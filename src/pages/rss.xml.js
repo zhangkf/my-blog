@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { publicCategories } from '../notionCategories';
+import { getPostUrl, publicCategories } from '../notionCategories';
 
 export async function GET(context) {
 	const allPosts = [];
@@ -12,7 +12,7 @@ export async function GET(context) {
 				title: post.data.title,
 				description: post.data.description,
 				pubDate: post.data.pubDate,
-				link: `/${slug}/${post.id}/`,
+				link: getPostUrl(post, slug),
 			});
 		}
 	}

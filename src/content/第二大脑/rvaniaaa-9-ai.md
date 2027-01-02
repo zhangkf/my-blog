@@ -5,7 +5,7 @@ pubDate: '2026-11-13'
 origin_date: '2026-11-13'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'rvaniaaa-9-ai'
 source: notion
 origin_author: 'rvaniaaa'
