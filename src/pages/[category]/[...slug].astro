@@ -7,7 +7,7 @@ import Header from '../../components/Header.astro';
 import QuoteCard from '../../components/QuoteCard.astro';
 import HighlightQuotes from '../../components/HighlightQuotes.astro';
 import Copyright from '../../components/Copyright.astro';
-import { categories, getPostRoute } from '../../notionCategories';
+import { categories, getPostRoute, publicCategories } from '../../notionCategories';
 
 export async function getStaticPaths() {
 	const paths = [];
@@ -32,6 +32,8 @@ const originTitle = post.data.origin_title;
 const originUrl = post.data.origin_url;
 const originPublication = post.data.origin_publication;
 const archived = post.data.archived === true;
+const isPublishedCategory = publicCategories.some(({ slug }) => slug === categorySlug);
+const shouldIndex = !archived && isPublishedCategory;
 const { Content } = await render(post);
 /* 当前文章的二维码路径（由 scripts/gen-qr.mjs 构建期生成） */
 const qrSrc = `/qr/${routeSlug}.png`;
@@ -247,13 +249,13 @@ const ogImage = `/og/${routeSlug}.png`;
 		<Header variant="article" />
 		<main>
 			<article>
-				<div class="prose">
+				<div class="prose" {...(shouldIndex ? { 'data-pagefind-body': '' } : {})}>
 					<div class="article-header">
 						<div class="article-meta">
 							{archived ? (
 								<span class="category-tag category-tag--archived">Archived</span>
 							) : (
-								<a href={`/${categorySlug}/`} class="category-tag">{categoryDir}</a>
+								<a href={`/${categorySlug}/`} class="category-tag" data-pagefind-filter={shouldIndex ? 'category' : undefined}>{categoryDir}</a>
 							)}
 							<FormattedDate date={pubDate} />
 						</div>
@@ -520,6 +522,7 @@ const ogImage = `/og/${routeSlug}.png`;
 			/* ---- Touch swipe ---- */
 			var sx = 0, sy = 0, st = 0;
 			prose.addEventListener('touchstart', function (e) {
+				if (document.body.classList.contains('search-open')) return;
 				if (!active) return;
 				sx = e.touches[0].clientX;
 				sy = e.touches[0].clientY;
@@ -527,6 +530,7 @@ const ogImage = `/og/${routeSlug}.png`;
 			}, { passive: true });
 
 			prose.addEventListener('touchend', function (e) {
+				if (document.body.classList.contains('search-open')) return;
 				if (!active) return;
 				var dx = e.changedTouches[0].clientX - sx;
 				var dy = e.changedTouches[0].clientY - sy;
@@ -538,6 +542,7 @@ const ogImage = `/og/${routeSlug}.png`;
 
 			/* ---- Tap zones: left 25 % = prev, right 25 % = next ---- */
 			prose.addEventListener('click', function (e) {
+				if (document.body.classList.contains('search-open')) return;
 				if (!active) return;
 				if (e.target.tagName === 'A' || e.target.closest('a')) return;   // respect links
 				var x = e.clientX, w = window.innerWidth;
@@ -547,6 +552,7 @@ const ogImage = `/og/${routeSlug}.png`;
 
 			/* ---- Keyboard (Bluetooth keyboards, a11y) ---- */
 			document.addEventListener('keydown', function (e) {
+				if (document.body.classList.contains('search-open')) return;
 				if (!active) return;
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')   go(page - 1);
 				if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(page + 1);

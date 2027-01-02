@@ -1,0 +1,45 @@
+{
+  "redirects": [
+    {
+      "source": "/第二大脑",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/第二大脑/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/第二大脑/:path*",
+      "destination": "/second-brain/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91/",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91/:path*",
+      "destination": "/second-brain/:path*",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/pagefind/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

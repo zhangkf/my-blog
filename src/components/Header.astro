@@ -1,6 +1,7 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import SearchModal from './SearchModal.astro';
 import { publicCategories } from '../notionCategories';
 
 interface Props {
@@ -18,6 +19,19 @@ const isArticle = variant === 'article';
 				<HeaderLink href={`/${slug}`}>{dir}</HeaderLink>
 			))}
 			<HeaderLink href="/about">关于</HeaderLink>
+			<button
+				type="button"
+				class="nav-search-btn"
+				data-search-open
+				aria-label="搜索文章"
+				title="搜索文章（/ 或 Ctrl/Cmd+K）"
+			>
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="7" />
+					<line x1="20" y1="20" x2="16.2" y2="16.2" />
+				</svg>
+				<kbd class="nav-search-kbd" aria-hidden="true">/</kbd>
+			</button>
 		</div>
 	</nav>
 	{isArticle && (
@@ -25,6 +39,14 @@ const isArticle = variant === 'article';
 	)}
 	{isArticle && (
 		<div id="menu-panel" class="menu-panel" data-open="false">
+			<button type="button" id="menu-search-btn" class="menu-search-btn" aria-label="搜索文章">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="7" />
+					<line x1="20" y1="20" x2="16.2" y2="16.2" />
+				</svg>
+				<span>搜索文章…</span>
+			</button>
+			<span class="menu-divider"></span>
 			<a href="/" class="menu-brand">好读</a>
 			{publicCategories.map(({ dir, slug }) => (
 				<a href={`/${slug}`} class="menu-link">{dir}</a>
@@ -34,6 +56,7 @@ const isArticle = variant === 'article';
 		</div>
 	)}
 </header>
+<SearchModal />
 <style>
 	header {
 		margin: 0;
@@ -74,6 +97,71 @@ const isArticle = variant === 'article';
 		text-decoration: none;
 		color: var(--accent);
 		border-bottom-color: var(--accent);
+	}
+	.internal-links {
+		display: flex;
+		align-items: center;
+	}
+	.nav-search-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3rem;
+		min-width: 36px;
+		height: 36px;
+		margin-left: 0.35em;
+		padding: 0 0.45em;
+		border: 1px solid var(--border-light);
+		border-radius: 6px;
+		background: transparent;
+		color: rgb(var(--gray));
+		font-family: inherit;
+		font-size: 0.78em;
+		line-height: 1;
+		cursor: pointer;
+		transition: color 0.18s, background 0.18s, border-color 0.18s;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.nav-search-btn:hover {
+		color: var(--accent);
+		background: var(--surface-hover);
+		border-color: var(--border-mid);
+	}
+	.nav-search-kbd {
+		display: inline-block;
+		padding: 0.08em 0.32em;
+		font-family: inherit;
+		font-size: 0.78em;
+		line-height: 1.2;
+		color: rgb(var(--gray));
+		border: 1px solid var(--border-faint);
+		border-radius: 3px;
+		background: var(--surface-accent);
+	}
+	.menu-search-btn {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		width: calc(100% - 1.2rem);
+		margin: 0.25rem 0.6rem 0.15rem;
+		padding: 0.55rem 0.7rem;
+		border: 1px solid var(--border-light);
+		border-radius: 6px;
+		background: var(--surface-accent);
+		color: rgb(var(--gray));
+		font-family: inherit;
+		font-size: 0.9em;
+		line-height: 1.2;
+		text-align: left;
+		cursor: pointer;
+		box-sizing: border-box;
+		-webkit-tap-highlight-color: transparent;
+		transition: color 0.15s, background 0.15s, border-color 0.15s;
+	}
+	.menu-search-btn:hover {
+		color: var(--accent);
+		background: var(--surface-hover);
+		border-color: var(--border-mid);
 	}
 	/* ===== Article-page mobile menu (☰ in top-left) ===== */
 	/* Hidden on desktop and on non-article pages. Mirrors the paged-toggle's
@@ -162,6 +250,7 @@ const isArticle = variant === 'article';
 			padding: 0 0.8em;
 		}
 		nav {
+			position: relative;
 			flex-wrap: wrap;
 			justify-content: center;
 			gap: 0;
@@ -171,9 +260,26 @@ const isArticle = variant === 'article';
 			text-align: center;
 			padding: 0.6em 0 0;
 		}
+		.internal-links {
+			flex-wrap: wrap;
+			justify-content: center;
+		}
 		nav a {
 			padding: 0.6em 0.5em;
 			font-size: 0.9em;
+		}
+		.nav-search-btn {
+			position: absolute;
+			top: 0.35em;
+			right: 0;
+			min-width: 44px;
+			height: 44px;
+			margin-left: 0;
+			padding: 0;
+			border-color: transparent;
+		}
+		.nav-search-kbd {
+			display: none;
 		}
 
 		/* Article page only: collapse the normal header, surface ☰ instead. */
@@ -219,6 +325,19 @@ const isArticle = variant === 'article';
 			if (e.target === panel || panel.contains(e.target)) return;
 			setOpen(false);
 		});
+
+		/* Close drawer before opening search modal from article menu */
+		var menuSearchBtn = document.getElementById('menu-search-btn');
+		if (menuSearchBtn) {
+			menuSearchBtn.addEventListener('click', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				setOpen(false);
+				if (window.haoduSearch && typeof window.haoduSearch.open === 'function') {
+					window.haoduSearch.open(toggle);
+				}
+			});
+		}
 
 		/* Close on Esc */
 		document.addEventListener('keydown', function (e) {

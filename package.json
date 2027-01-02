@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "gen-qr": "node scripts/gen-qr.mjs",
     "gen-og": "node scripts/gen-og.mjs",
-    "build": "node --test scripts/markdown-emphasis.test.mjs && node scripts/gen-qr.mjs && node scripts/gen-og.mjs && astro build",
+    "build": "node --test scripts/markdown-emphasis.test.mjs && node scripts/gen-qr.mjs && node scripts/gen-og.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "sync": "node scripts/sync-notion.mjs",
@@ -18,15 +18,16 @@
     "test:markdown": "node --test scripts/markdown-emphasis.test.mjs"
   },
   "dependencies": {
-    "@notionhq/client": "^2.2.15",
     "@astrojs/mdx": "^4.3.13",
     "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.7.0",
+    "@notionhq/client": "^2.2.15",
     "astro": "^5.16.11",
     "sharp": "^0.34.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
+    "pagefind": "^1.6.0",
     "qrcode": "^1.5.4"
   }
 }
