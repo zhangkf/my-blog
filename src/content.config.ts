@@ -23,6 +23,8 @@ const notionSchema = ({ image }: { image: Function }) =>
 		archived: z.boolean().optional(),
 		route_category: z.string().optional(),
 		route_slug: z.string().optional(),
+		featured: z.boolean().optional(),
+		editor_note: z.string().optional(),
 	});
 
 // Dynamically register Notion category collections

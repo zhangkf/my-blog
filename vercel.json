@@ -2,12 +2,22 @@
   "redirects": [
     {
       "source": "/第二大脑",
-      "destination": "/",
+      "destination": "/second-brain/",
       "statusCode": 301
     },
     {
       "source": "/第二大脑/",
-      "destination": "/",
+      "destination": "/second-brain/",
+      "statusCode": 301
+    },
+    {
+      "source": "/第二大脑/:slug/",
+      "destination": "/second-brain/:slug/",
+      "statusCode": 301
+    },
+    {
+      "source": "/第二大脑/:slug",
+      "destination": "/second-brain/:slug/",
       "statusCode": 301
     },
     {
@@ -17,12 +27,22 @@
     },
     {
       "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91",
-      "destination": "/",
+      "destination": "/second-brain/",
       "statusCode": 301
     },
     {
       "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91/",
-      "destination": "/",
+      "destination": "/second-brain/",
+      "statusCode": 301
+    },
+    {
+      "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91/:slug/",
+      "destination": "/second-brain/:slug/",
+      "statusCode": 301
+    },
+    {
+      "source": "/%E7%AC%AC%E4%BA%8C%E5%A4%A7%E8%84%91/:slug",
+      "destination": "/second-brain/:slug/",
       "statusCode": 301
     },
     {

@@ -1,0 +1,103 @@
+---
+import ArticleList from '../../../components/ArticleList.astro';
+import BaseHead from '../../../components/BaseHead.astro';
+import CategoryFilter from '../../../components/CategoryFilter.astro';
+import Footer from '../../../components/Footer.astro';
+import Header from '../../../components/Header.astro';
+import Pagination from '../../../components/Pagination.astro';
+import { SITE_TITLE } from '../../../consts';
+import { PAGE_SIZE } from '../../../lib/featured';
+import { getAllPublicPosts } from '../../../lib/posts';
+import { publicCategories } from '../../../notionCategories';
+
+export async function getStaticPaths({ paginate }: { paginate: Function }) {
+	const { allPosts, categoryCounts } = await getAllPublicPosts();
+	const paths: any[] = [];
+
+	for (const { dir, slug } of publicCategories) {
+		const categoryPosts = allPosts.filter((item) => item.categorySlug === slug);
+		const pages = paginate(categoryPosts, {
+			params: { category: slug },
+			pageSize: PAGE_SIZE,
+			props: {
+				dir,
+				slug,
+				categoryTotal: categoryPosts.length,
+				totalCount: allPosts.length,
+				categoryCounts,
+			},
+		});
+		// Page 1 is served at `/{category}/`
+		for (const entry of pages) {
+			if (entry.params.page !== '1') {
+				paths.push(entry);
+			}
+		}
+	}
+
+	return paths;
+}
+
+const { page, dir, slug, categoryTotal, totalCount, categoryCounts } = Astro.props as {
+	page: {
+		data: any[];
+		currentPage: number;
+		lastPage: number;
+	};
+	dir: string;
+	slug: string;
+	categoryTotal: number;
+	totalCount: number;
+	categoryCounts: any[];
+};
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`${dir} · 第 ${page.currentPage} 页 | ${SITE_TITLE}`}
+			description={`${dir} 分类下的所有文章（第 ${page.currentPage} 页）`}
+		/>
+		<style>
+			.page-title {
+				text-align: left;
+				margin-bottom: 1.2em;
+			}
+			.page-title h1 {
+				margin: 0 0 0.15em 0;
+				color: var(--accent);
+			}
+			.page-title .count {
+				color: rgb(var(--gray));
+				font-size: 0.92em;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="page-title">
+				<h1>{dir}</h1>
+				<span class="count">
+					共 {categoryTotal} 篇文章 · 第 {page.currentPage} / {page.lastPage} 页
+				</span>
+			</div>
+
+			<CategoryFilter
+				categories={categoryCounts}
+				totalCount={totalCount}
+				activeSlug={slug}
+			/>
+
+			<ArticleList items={page.data} showCategory={false} />
+
+			<Pagination
+				currentPage={page.currentPage}
+				totalPages={page.lastPage}
+				basePath={`/${slug}/`}
+			/>
+		</main>
+		<Footer />
+	</body>
+</html>

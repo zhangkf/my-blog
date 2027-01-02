@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+import { getPostUrl } from '../../notionCategories';
+
+const posts = (await getCollection('second-brain' as any)).sort(
+	(a: any, b: any) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`第二大脑归档 | ${SITE_TITLE}`}
+			description="早年收集的工具、工作流与短帖归档，保留链接便于回查。"
+			noindex={true}
+		/>
+		<style>
+			.archive-header {
+				margin-bottom: 1.6em;
+				padding-bottom: 1.1em;
+				border-bottom: 1px solid var(--border-light);
+			}
+			.archive-header h1 {
+				margin: 0 0 0.25em;
+				font-size: 1.65em;
+				color: rgb(var(--black));
+			}
+			.archive-header p {
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 0.9em;
+				line-height: 1.6;
+			}
+			.archive-back {
+				display: inline-block;
+				margin-top: 0.7em;
+				font-size: 0.85em;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				border-bottom: 1px solid var(--border-light);
+			}
+			.archive-back:hover {
+				color: var(--accent);
+				border-bottom-color: var(--accent);
+			}
+			.archive-list {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.archive-list li {
+				border-bottom: 1px solid var(--border-faint);
+			}
+			.archive-list li:last-child {
+				border-bottom: none;
+			}
+			.archive-list a {
+				display: block;
+				padding: 0.85em 0.4em;
+				margin: 0 -0.4em;
+				text-decoration: none;
+				border-radius: 4px;
+				transition: background 0.16s ease;
+			}
+			.archive-list a:hover {
+				background: var(--surface-hover);
+			}
+			.archive-row {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1em;
+			}
+			.archive-title {
+				color: rgb(var(--black));
+				font-size: 0.98em;
+				font-weight: 500;
+				line-height: 1.45;
+			}
+			.archive-list a:hover .archive-title {
+				color: var(--accent);
+			}
+			.archive-date {
+				flex-shrink: 0;
+				font-size: 0.8em;
+				color: rgb(var(--gray));
+				font-variant-numeric: tabular-nums;
+			}
+			.archive-desc {
+				margin: 0.2em 0 0;
+				color: rgb(var(--gray));
+				font-size: 0.84em;
+				line-height: 1.5;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			@media (max-width: 720px) {
+				.archive-row {
+					flex-direction: column;
+					gap: 0.15em;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="archive-header">
+				<h1>第二大脑归档</h1>
+				<p>
+					早年工具与短帖归档，共 {posts.length} 篇。不再列入主线导航与订阅源，保留在此方便回查。
+				</p>
+				<a href="/" class="archive-back">← 返回首页</a>
+			</div>
+
+			<ul class="archive-list">
+				{
+					posts.map((post: any) => (
+						<li>
+							<a href={getPostUrl(post, 'second-brain')}>
+								<div class="archive-row">
+									<span class="archive-title">{post.data.title}</span>
+									<span class="archive-date">
+										<FormattedDate date={post.data.pubDate} />
+									</span>
+								</div>
+								{post.data.description && (
+									<p class="archive-desc">{post.data.description}</p>
+								)}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</main>
+		<Footer />
+	</body>
+</html>
