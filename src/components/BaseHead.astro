@@ -47,9 +47,69 @@ const imageSrc = typeof image === 'string' ? image : image.src;
 <title>{title}</title>
 
 <!-- Night reading mode: auto dark between 19:30 and 07:00 (Beijing time) -->
+<!-- Manual override stored as { mode, period } in localStorage; expires on next period boundary -->
 <!-- Inline + blocking to prevent light→dark flash on load (FOUC) -->
 <script is:inline>
-(function(){var h=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'}));var m=h.getHours()*60+h.getMinutes();if(m>=1170||m<420)document.documentElement.classList.add('dark-mode');})();
+(function(){
+	var KEY = 'haodu-theme';
+	function getBeijingPeriod() {
+		var d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Shanghai' }));
+		var m = d.getHours() * 60 + d.getMinutes();
+		return (m >= 1170 || m < 420) ? 'night' : 'day';
+	}
+	function getAutoMode(period) {
+		return period === 'night' ? 'dark' : 'light';
+	}
+	function readStored() {
+		try {
+			var raw = localStorage.getItem(KEY);
+			if (!raw) return null;
+			var parsed = JSON.parse(raw);
+			if (parsed && (parsed.mode === 'light' || parsed.mode === 'dark') && (parsed.period === 'day' || parsed.period === 'night')) {
+				return parsed;
+			}
+		} catch (e) {}
+		return null;
+	}
+	function writeStored(mode, period) {
+		try {
+			localStorage.setItem(KEY, JSON.stringify({ mode: mode, period: period }));
+		} catch (e) {}
+	}
+	function clearStored() {
+		try { localStorage.removeItem(KEY); } catch (e) {}
+	}
+	var currentPeriod = getBeijingPeriod();
+	var stored = readStored();
+	var currentMode;
+	if (stored && stored.period === currentPeriod) {
+		currentMode = stored.mode;
+	} else {
+		if (stored) clearStored();
+		currentMode = getAutoMode(currentPeriod);
+	}
+	function apply(mode, persist) {
+		currentPeriod = getBeijingPeriod();
+		currentMode = mode === 'dark' ? 'dark' : 'light';
+		document.documentElement.classList.toggle('dark-mode', currentMode === 'dark');
+		if (persist !== false) writeStored(currentMode, currentPeriod);
+		try {
+			window.dispatchEvent(new CustomEvent('haodu:theme-change', {
+				detail: { mode: currentMode, period: currentPeriod }
+			}));
+		} catch (e) {}
+		return currentMode;
+	}
+	document.documentElement.classList.toggle('dark-mode', currentMode === 'dark');
+	window.__haoduTheme = {
+		getMode: function () { return currentMode; },
+		getPeriod: function () { return getBeijingPeriod(); },
+		apply: apply,
+		toggle: function () {
+			return apply(currentMode === 'dark' ? 'light' : 'dark', true);
+		}
+	};
+})();
 </script>
 <meta name="title" content={title} />
 <meta name="description" content={description} />

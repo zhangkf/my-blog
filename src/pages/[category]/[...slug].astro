@@ -7,6 +7,7 @@ import Header from '../../components/Header.astro';
 import QuoteCard from '../../components/QuoteCard.astro';
 import HighlightQuotes from '../../components/HighlightQuotes.astro';
 import Copyright from '../../components/Copyright.astro';
+import { estimateReadingMinutes, formatReadingTime } from '../../lib/readingTime';
 import { categories, getPostRoute, publicCategories } from '../../notionCategories';
 
 export async function getStaticPaths() {
@@ -34,7 +35,11 @@ const originPublication = post.data.origin_publication;
 const archived = post.data.archived === true;
 const isPublishedCategory = publicCategories.some(({ slug }) => slug === categorySlug);
 const shouldIndex = !archived && isPublishedCategory;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingMinutes(post.body ?? '');
+const readingTimeLabel = formatReadingTime(readingMinutes);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length >= 3;
 /* 当前文章的二维码路径（由 scripts/gen-qr.mjs 构建期生成） */
 const qrSrc = `/qr/${routeSlug}.png`;
 /* og:image 品牌卡路径（由 scripts/gen-og.mjs 构建期生成） */
@@ -86,6 +91,149 @@ const ogImage = `/og/${routeSlug}.png`;
 			}
 			.category-tag--archived {
 				font-style: normal;
+			}
+			.meta-sep {
+				color: rgb(var(--gray));
+				opacity: 0.6;
+			}
+			.reading-time {
+				color: rgb(var(--gray));
+			}
+
+			/* ===== Article TOC (3 responsive modes) ===== */
+			.toc-sidebar {
+				display: none;
+			}
+			.toc-inline {
+				display: none;
+				margin: 0 0 1.8em;
+				border: 1px solid var(--border-light);
+				border-radius: 6px;
+				background: var(--surface-accent);
+			}
+			.toc-inline summary {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0.65em 0.95em;
+				font-size: 0.88em;
+				color: rgb(var(--gray-dark));
+				cursor: pointer;
+				list-style: none;
+				user-select: none;
+			}
+			.toc-inline summary::-webkit-details-marker {
+				display: none;
+			}
+			.toc-chevron {
+				display: inline-block;
+				font-size: 0.9em;
+				color: rgb(var(--gray));
+				transition: transform 0.18s ease;
+			}
+			.toc-inline[open] .toc-chevron {
+				transform: rotate(180deg);
+			}
+			.toc-list {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.toc-inline .toc-list {
+				padding: 0.15em 0.95em 0.75em;
+				border-top: 1px solid var(--border-faint);
+			}
+			.toc-item {
+				margin: 0;
+			}
+			.toc-item--d3 .toc-link {
+				padding-left: 1em;
+				font-size: 0.92em;
+			}
+			.toc-link {
+				display: block;
+				padding: 0.3em 0.45em;
+				border-left: 2px solid transparent;
+				color: rgb(var(--gray));
+				text-decoration: none;
+				font-size: 0.84em;
+				line-height: 1.45;
+				transition: color 0.16s, border-color 0.16s, background 0.16s;
+			}
+			.toc-link:hover {
+				color: var(--accent);
+			}
+			.toc-link.is-active {
+				color: var(--accent);
+				border-left-color: var(--accent);
+				font-weight: 500;
+			}
+
+			/* Wide desktop (≥1180px): right-margin sticky TOC sidebar */
+			@media (min-width: 1180px) {
+				main.has-toc {
+					width: 100%;
+					max-width: 100%;
+					padding: 2em 0;
+					box-sizing: border-box;
+				}
+				.article-layout--with-toc {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr);
+					align-items: start;
+					width: 100%;
+				}
+				.article-layout--with-toc .prose {
+					grid-column: 2;
+					width: 680px;
+					max-width: 680px;
+					margin: 0;
+					box-sizing: border-box;
+				}
+				.toc-sidebar {
+					display: block;
+					grid-column: 3;
+					align-self: stretch;
+					margin-left: 44px;
+					width: 188px;
+					max-width: calc(100% - 48px);
+				}
+				.toc-sidebar-inner {
+					position: sticky;
+					top: 2.5rem;
+					max-height: calc(100vh - 5rem);
+					overflow-y: auto;
+					padding: 0.2em 0;
+				}
+				.toc-sidebar-title {
+					margin: 0 0 0.6em;
+					padding-left: 0.55em;
+					font-size: 0.78em;
+					letter-spacing: 0.08em;
+					color: rgb(var(--gray));
+				}
+				.toc-sidebar .toc-link {
+					padding: 0.26em 0.55em;
+					font-size: 0.8em;
+				}
+				.toc-sidebar .toc-item--d3 .toc-link {
+					padding-left: 1.25em;
+					font-size: 0.76em;
+				}
+			}
+
+			/* Tablet / narrow desktop (721–1179px): collapsible bar below header */
+			@media (min-width: 721px) and (max-width: 1179px) {
+				.toc-inline {
+					display: block;
+				}
+			}
+
+			/* TOC mobile bottom sheet defaults (hidden on desktop) */
+			.toc-backdrop,
+			.toc-sheet,
+			.toc-pill-btn {
+				display: none;
 			}
 			.hero-image {
 				margin-bottom: 2em;
@@ -214,6 +362,115 @@ const ogImage = `/og/${routeSlug}.png`;
 					top: 5px;
 				}
 
+				/* Mobile scroll mode: collapsible TOC bar below header */
+				body:not(.paged-mode) .toc-inline {
+					display: block;
+				}
+				/* Mobile paged mode: centered pill button inside #page-indicator */
+				body.paged-mode .toc-pill-btn {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					gap: 0.35em;
+					height: 1.75rem;
+					padding: 0 0.85rem;
+					border: 1px solid var(--border-light);
+					border-radius: 999px;
+					background: var(--surface-accent);
+					color: rgb(var(--gray-dark));
+					font-family: inherit;
+					font-size: 0.78rem;
+					letter-spacing: 0.06em;
+					line-height: 1;
+					cursor: pointer;
+					-webkit-tap-highlight-color: transparent;
+					transition: background 0.15s, border-color 0.15s, color 0.15s;
+				}
+				body.paged-mode .toc-pill-btn:active {
+					background: var(--surface-hover);
+					border-color: var(--border-mid);
+				}
+
+				/* Mobile Bottom Sheet TOC */
+				.toc-backdrop {
+					display: block;
+					position: fixed;
+					inset: 0;
+					background: rgba(0, 0, 0, 0.36);
+					z-index: 340;
+					opacity: 0;
+					visibility: hidden;
+					transition: opacity 0.2s ease, visibility 0.2s ease;
+				}
+				.toc-backdrop[data-open='true'] {
+					opacity: 1;
+					visibility: visible;
+				}
+				.toc-sheet {
+					display: flex;
+					flex-direction: column;
+					position: fixed;
+					left: 0;
+					right: 0;
+					bottom: 0;
+					max-height: 68vh;
+					background: var(--bg);
+					border-top: 1px solid var(--border-light);
+					border-radius: 14px 14px 0 0;
+					box-shadow: var(--box-shadow);
+					z-index: 350;
+					transform: translateY(100%);
+					visibility: hidden;
+					transition: transform 0.22s ease, visibility 0.22s ease;
+				}
+				.toc-sheet[data-open='true'] {
+					transform: translateY(0);
+					visibility: visible;
+				}
+				.toc-sheet-header {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					padding: 0.85rem 1.1rem 0.65rem;
+					border-bottom: 1px solid var(--border-faint);
+				}
+				.toc-sheet-title {
+					font-size: 0.92rem;
+					font-weight: 600;
+					color: rgb(var(--black));
+				}
+				.toc-sheet-close {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					width: 34px;
+					height: 34px;
+					border: 0;
+					border-radius: 50%;
+					background: transparent;
+					color: rgb(var(--gray));
+					font-size: 1.1rem;
+					cursor: pointer;
+					-webkit-tap-highlight-color: transparent;
+				}
+				.toc-sheet-body {
+					overflow-y: auto;
+					padding: 0.5rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+					-webkit-overflow-scrolling: touch;
+				}
+				.toc-sheet .toc-link {
+					padding: 0.6rem 0.65rem;
+					font-size: 0.95rem;
+					border-radius: 6px;
+				}
+				.toc-sheet .toc-item--d3 .toc-link {
+					padding-left: 1.45rem;
+					font-size: 0.88rem;
+				}
+				.toc-sheet .toc-link:active {
+					background: var(--surface-hover);
+				}
+
 				/* Swipe hint (first-time) */
 				.paged-hint {
 					position: fixed;
@@ -242,13 +499,16 @@ const ogImage = `/og/${routeSlug}.png`;
 			body.paged-mode footer {
 				display: none !important;
 			}
+			body.toc-open {
+				overflow: hidden !important;
+			}
 		</style>
 	</head>
 
 	<body>
 		<Header variant="article" />
-		<main>
-			<article>
+		<main class:list={[{ 'has-toc': hasToc }]}>
+			<article class:list={['article-layout', { 'article-layout--with-toc': hasToc }]}>
 				<div class="prose" {...(shouldIndex ? { 'data-pagefind-body': '' } : {})}>
 					<div class="article-header">
 						<div class="article-meta">
@@ -257,10 +517,28 @@ const ogImage = `/og/${routeSlug}.png`;
 							) : (
 								<a href={`/${categorySlug}/`} class="category-tag" data-pagefind-filter={shouldIndex ? 'category' : undefined}>{categoryDir}</a>
 							)}
+							<span class="meta-sep" aria-hidden="true">·</span>
 							<FormattedDate date={pubDate} />
+							<span class="meta-sep" aria-hidden="true">·</span>
+							<span class="reading-time">{readingTimeLabel}</span>
 						</div>
 						<h1>{title}</h1>
 					</div>
+					{hasToc && (
+						<details class="toc-inline" aria-label="文章目录">
+							<summary>
+								<span>目录 · {tocHeadings.length} 节</span>
+								<span class="toc-chevron" aria-hidden="true">▾</span>
+							</summary>
+							<ul class="toc-list">
+								{tocHeadings.map((h) => (
+									<li class:list={['toc-item', `toc-item--d${h.depth}`]}>
+										<a class="toc-link" href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
 					{heroImage && (
 						<div class="hero-image">
 							<img src={typeof heroImage === 'string' ? heroImage : heroImage.src} alt={title} />
@@ -274,6 +552,20 @@ const ogImage = `/og/${routeSlug}.png`;
 						publication={originPublication}
 					/>
 				</div>
+				{hasToc && (
+					<aside class="toc-sidebar" aria-label="文章目录">
+						<div class="toc-sidebar-inner">
+							<div class="toc-sidebar-title">目录</div>
+							<ul class="toc-list">
+								{tocHeadings.map((h) => (
+									<li class:list={['toc-item', `toc-item--d${h.depth}`]}>
+										<a class="toc-link" href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					</aside>
+				)}
 			</article>
 		</main>
 		<Footer />
@@ -287,8 +579,49 @@ const ogImage = `/og/${routeSlug}.png`;
 		<!-- Paged reading mode UI -->
 		<button id="paged-toggle" class="paged-toggle" aria-label="切换为翻页模式">📖</button>
 		<div id="page-indicator" class="page-indicator">
-			<span id="page-info">1 / 1</span>
+			{hasToc ? (
+				<button
+					type="button"
+					id="toc-pill-btn"
+					class="toc-pill-btn"
+					aria-haspopup="dialog"
+					aria-expanded="false"
+					aria-controls="toc-sheet"
+				>
+					<span>目录 ·</span>
+					<span id="page-info">1 / 1</span>
+				</button>
+			) : (
+				<span id="page-info">1 / 1</span>
+			)}
 		</div>
+		{hasToc && (
+			<>
+				<div id="toc-backdrop" class="toc-backdrop" data-open="false" aria-hidden="true"></div>
+				<div
+					id="toc-sheet"
+					class="toc-sheet"
+					data-open="false"
+					role="dialog"
+					aria-modal="true"
+					aria-label="文章目录"
+				>
+					<div class="toc-sheet-header">
+						<span class="toc-sheet-title">目录 · {tocHeadings.length} 节</span>
+						<button type="button" id="toc-sheet-close" class="toc-sheet-close" aria-label="关闭目录">✕</button>
+					</div>
+					<div class="toc-sheet-body">
+						<ul class="toc-list">
+							{tocHeadings.map((h) => (
+								<li class:list={['toc-item', `toc-item--d${h.depth}`]}>
+									<a class="toc-link" href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</>
+		)}
 		<div id="paged-hint" class="paged-hint">← 滑动或点击两侧翻页 →</div>
 
 		<script is:inline>
@@ -522,7 +855,7 @@ const ogImage = `/og/${routeSlug}.png`;
 			/* ---- Touch swipe ---- */
 			var sx = 0, sy = 0, st = 0;
 			prose.addEventListener('touchstart', function (e) {
-				if (document.body.classList.contains('search-open')) return;
+				if (document.body.classList.contains('search-open') || document.body.classList.contains('toc-open')) return;
 				if (!active) return;
 				sx = e.touches[0].clientX;
 				sy = e.touches[0].clientY;
@@ -530,7 +863,7 @@ const ogImage = `/og/${routeSlug}.png`;
 			}, { passive: true });
 
 			prose.addEventListener('touchend', function (e) {
-				if (document.body.classList.contains('search-open')) return;
+				if (document.body.classList.contains('search-open') || document.body.classList.contains('toc-open')) return;
 				if (!active) return;
 				var dx = e.changedTouches[0].clientX - sx;
 				var dy = e.changedTouches[0].clientY - sy;
@@ -542,7 +875,7 @@ const ogImage = `/og/${routeSlug}.png`;
 
 			/* ---- Tap zones: left 25 % = prev, right 25 % = next ---- */
 			prose.addEventListener('click', function (e) {
-				if (document.body.classList.contains('search-open')) return;
+				if (document.body.classList.contains('search-open') || document.body.classList.contains('toc-open')) return;
 				if (!active) return;
 				if (e.target.tagName === 'A' || e.target.closest('a')) return;   // respect links
 				var x = e.clientX, w = window.innerWidth;
@@ -552,7 +885,7 @@ const ogImage = `/og/${routeSlug}.png`;
 
 			/* ---- Keyboard (Bluetooth keyboards, a11y) ---- */
 			document.addEventListener('keydown', function (e) {
-				if (document.body.classList.contains('search-open')) return;
+				if (document.body.classList.contains('search-open') || document.body.classList.contains('toc-open')) return;
 				if (!active) return;
 				if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')   go(page - 1);
 				if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(page + 1);
@@ -596,5 +929,147 @@ const ogImage = `/og/${routeSlug}.png`;
 			if (!shouldDeactivate) activate();
 		})();
 		</script>
+
+		{hasToc && (
+			<script is:inline>
+			(function () {
+				var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc-link[data-toc-slug]'));
+				if (!tocLinks.length) return;
+
+				var slugSet = {};
+				var headings = [];
+				for (var i = 0; i < tocLinks.length; i++) {
+					var slug = tocLinks[i].getAttribute('data-toc-slug');
+					if (!slug || slugSet[slug]) continue;
+					slugSet[slug] = true;
+					var el = document.getElementById(slug);
+					if (el) headings.push(el);
+				}
+
+				function setActive(slug) {
+					for (var i = 0; i < tocLinks.length; i++) {
+						var link = tocLinks[i];
+						var match = link.getAttribute('data-toc-slug') === slug;
+						link.classList.toggle('is-active', match);
+					}
+				}
+
+				if (headings.length) {
+					setActive(headings[0].id);
+				}
+
+				/* Desktop sticky TOC active section tracking via IntersectionObserver */
+				if ('IntersectionObserver' in window && headings.length) {
+					var visibleMap = {};
+					var observer = new IntersectionObserver(function (entries) {
+						for (var i = 0; i < entries.length; i++) {
+							var entry = entries[i];
+							visibleMap[entry.target.id] = entry.isIntersecting;
+						}
+						for (var j = 0; j < headings.length; j++) {
+							if (visibleMap[headings[j].id]) {
+								setActive(headings[j].id);
+								return;
+							}
+						}
+					}, {
+						rootMargin: '-12% 0px -70% 0px',
+						threshold: [0, 1]
+					});
+					for (var k = 0; k < headings.length; k++) {
+						observer.observe(headings[k]);
+					}
+				}
+
+				/* Bottom Sheet controls (mobile paged mode) */
+				var pillBtn = document.getElementById('toc-pill-btn');
+				var sheet = document.getElementById('toc-sheet');
+				var backdrop = document.getElementById('toc-backdrop');
+				var closeBtn = document.getElementById('toc-sheet-close');
+
+				function isSheetOpen() {
+					return Boolean(sheet && sheet.dataset.open === 'true');
+				}
+
+				function openSheet() {
+					if (!sheet || !backdrop) return;
+					sheet.dataset.open = 'true';
+					backdrop.dataset.open = 'true';
+					document.body.classList.add('toc-open');
+					if (pillBtn) pillBtn.setAttribute('aria-expanded', 'true');
+					if (closeBtn) closeBtn.focus();
+				}
+
+				function closeSheet(restoreFocus) {
+					if (!sheet || !backdrop) return;
+					sheet.dataset.open = 'false';
+					backdrop.dataset.open = 'false';
+					document.body.classList.remove('toc-open');
+					if (pillBtn) {
+						pillBtn.setAttribute('aria-expanded', 'false');
+						if (restoreFocus) pillBtn.focus();
+					}
+				}
+
+				if (pillBtn) {
+					pillBtn.addEventListener('click', function (e) {
+						e.preventDefault();
+						e.stopPropagation();
+						if (isSheetOpen()) closeSheet(true);
+						else openSheet();
+					});
+				}
+				if (backdrop) {
+					backdrop.addEventListener('click', function (e) {
+						e.stopPropagation();
+						closeSheet(true);
+					});
+				}
+				if (closeBtn) {
+					closeBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						closeSheet(true);
+					});
+				}
+				document.addEventListener('keydown', function (e) {
+					if (e.key === 'Escape' && isSheetOpen()) {
+						e.preventDefault();
+						closeSheet(true);
+					}
+				});
+
+				/* Jump handler for sidebar, inline details, and mobile bottom sheet */
+				for (var m = 0; m < tocLinks.length; m++) {
+					tocLinks[m].addEventListener('click', function (e) {
+						var slug = this.getAttribute('data-toc-slug');
+						var target = slug ? document.getElementById(slug) : null;
+						if (!target) return;
+
+						e.preventDefault();
+						e.stopPropagation();
+						setActive(slug);
+
+						var inSheet = Boolean(sheet && sheet.contains(this));
+						if (inSheet) closeSheet(false);
+
+						var detailsParent = this.closest('details.toc-inline');
+						if (detailsParent) detailsParent.removeAttribute('open');
+
+						if (document.body.classList.contains('paged-mode')) {
+							document.dispatchEvent(new CustomEvent('haodu:reveal-quote', {
+								detail: { elements: [target] }
+							}));
+							return;
+						}
+
+						target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+						if (window.history && typeof window.history.replaceState === 'function') {
+							window.history.replaceState(null, '', '#' + encodeURIComponent(slug));
+						}
+					});
+				}
+			})();
+			</script>
+		)}
 	</body>
 </html>
