@@ -5,7 +5,7 @@ pubDate: '2026-08-06'
 origin_date: '2026-08-06'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'aisuperdomain-pi-llm-wiki-wiki'
 source: notion
 origin_author: 'AISuperDomain'

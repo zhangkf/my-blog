@@ -5,7 +5,7 @@ pubDate: '2026-05-13'
 origin_date: '2026-05-13'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'akshay-gbrain-yc-ceo'
 source: notion
 origin_author: 'Akshay 🚀'

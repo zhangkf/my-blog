@@ -5,7 +5,7 @@ pubDate: '2026-04-06'
 origin_date: '2026-04-06'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'aehyok-karpathy-llm-wiki-rag-obsidian'
 source: notion
 origin_author: 'aehyok'

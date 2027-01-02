@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import https from "node:https";
 import { fileURLToPath } from "node:url";
-import { getContentRoute, parseFrontmatterValue } from "./content-routing.mjs";
+import { collectArticleRoutes, resolveArticleDates } from "./sync-helpers.mjs";
 import {
   extractCopyrightFromMarkdown,
   parseCopyrightText,
@@ -32,6 +32,7 @@ const CONTENT_DIR = path.join(REPO_ROOT, "src", "content");
 const ASSETS_DIR = path.join(REPO_ROOT, "public", "notion-assets");
 const MANIFEST_PATH = path.join(REPO_ROOT, "src", "notion-categories.json");
 const ARCHIVED_CATEGORY = "Archived";
+const UNPUBLISHED_CATEGORIES = new Set([ARCHIVED_CATEGORY, "第二大脑"]);
 
 // ── Config ──────────────────────────────────────────────────────────
 const NOTION_API_KEY = process.env.NOTION_API_KEY;
@@ -203,6 +204,7 @@ const CATEGORY_SLUG_MAP = {
   "一句话": "os",
   "Agent": "agent",
   "Archived": "archived",
+  "第二大脑": "second-brain",
   // Add new categories here as they appear
 };
 
@@ -217,33 +219,7 @@ function loadPreviousCategories() {
 }
 
 function loadExistingArticleRoutes(categories) {
-  const routes = new Map();
-
-  for (const { dir, slug: categorySlug } of categories) {
-    const categoryPath = path.join(CONTENT_DIR, dir);
-    if (!fs.existsSync(categoryPath)) continue;
-
-    for (const entry of fs.readdirSync(categoryPath, { withFileTypes: true })) {
-      if (!entry.isFile() || !entry.name.match(/\.mdx?$/)) continue;
-
-      const content = fs.readFileSync(path.join(categoryPath, entry.name), "utf-8");
-      const notionId = parseFrontmatterValue(content, "notion_id");
-      if (!notionId) continue;
-
-      const route = getContentRoute(
-        content,
-        categorySlug,
-        entry.name.replace(/\.mdx?$/, "")
-      );
-      const existing = { routeCategory: route.category, routeSlug: route.slug };
-      if (routes.has(notionId)) {
-        throw new Error(`Duplicate notion_id found in local content: ${notionId}`);
-      }
-      routes.set(notionId, existing);
-    }
-  }
-
-  return routes;
+  return collectArticleRoutes(CONTENT_DIR, categories);
 }
 
 function escapeYaml(str) {
@@ -537,11 +513,10 @@ async function syncPage(childBlock, parentTitle, categoryDir, categorySlug, exis
 
   console.log(`  📄 Syncing: ${title}`);
 
-  // Fetch page metadata for cover image and created_time
+  // Fetch page metadata for cover image
   const page = await apiCall("pages.retrieve", () =>
     notion.pages.retrieve({ page_id: pageId }),
   );
-  let createdTime = page.created_time.split("T")[0]; // YYYY-MM-DD
 
   // Cover image
   let heroImage = "";
@@ -577,17 +552,13 @@ async function syncPage(childBlock, parentTitle, categoryDir, categorySlug, exis
     : "";
 
   // ── Original publication date ────────────────────────────────────
-  // Listings sort by pubDate, so when the original publication date is
-  // known it replaces the Notion creation date (pages imported in a
-  // batch would otherwise all share one date and sort arbitrarily).
   // Sources, in order: the curated origin-date map, then the byline.
   // Must run before normalization: the byline is stripped from the
   // body below.
-  const originDate =
+  const rawOriginDate =
     ORIGIN_DATE_MAP[pageId] ||
     extractBylineDate(rawFirstParaText) ||
     extractBylineDate(markdown.slice(0, 600));
-  if (originDate) createdTime = originDate;
 
   // ── Body normalization ───────────────────────────────────────────
   // Site structure: Chinese body only, source credit rendered at the
@@ -618,25 +589,15 @@ async function syncPage(childBlock, parentTitle, categoryDir, categorySlug, exis
   // Description from the normalized body's first real paragraph
   const description = firstParagraphText(markdown) || rawFirstParaText;
 
-  // ── Series ordering ──────────────────────────────────────────────
-  // Titles starting with "N. " (e.g. "1. Thin Harness" or "7. Complexity")
-  // are part of a numbered series. To display them in reverse order
-  // (latest number first), we add the sequence number as a minute offset
-  // to the base timestamp. This way 7→newest, 1→oldest within the
-  // same base date, and normal time-descending sort produces 7,6,5…1.
-  const seqMatch = title.match(/^(\d+)\.\s/);
-  if (seqMatch) {
-    const seqNum = parseInt(seqMatch[1], 10);
-    // Add seqNum minutes so higher numbers sort later (= appear first in desc order)
-    const base = originDate
-      ? new Date(`${originDate}T00:00:00Z`)
-      : new Date(page.created_time);
-    base.setUTCMinutes(base.getUTCMinutes() + seqNum);
-    createdTime =
-      base.toISOString().split("T")[0] +
-      "T" +
-      base.toISOString().split("T")[1].slice(0, 5);
-  }
+  // ── Publish date & series ordering ───────────────────────────────
+  // Existing articles keep their original pubDate untouched.
+  // New articles use today's Asia/Shanghai date as pubDate while storing
+  // the original publication date separately in origin_date.
+  const { pubDate: resolvedPubDate, originDate } = resolveArticleDates({
+    existingPubDate: existingRoute?.pubDate,
+    originDate: rawOriginDate,
+    title,
+  });
 
   // Use original title as-is (preserve numbering for series articles)
   const cleanTitle = title;
@@ -662,7 +623,7 @@ async function syncPage(childBlock, parentTitle, categoryDir, categorySlug, exis
     "---",
     `title: ${escapeYaml(cleanTitle)}`,
     `description: ${escapeYaml(description)}`,
-    `pubDate: '${createdTime}'`,
+    `pubDate: '${resolvedPubDate}'`,
     originDate ? `origin_date: '${originDate}'` : null,
     heroImage ? `heroImage: ${escapeYaml(heroImage)}` : null,
     `category: ${escapeYaml(parentTitle)}`,
@@ -779,11 +740,12 @@ async function main() {
 
   fs.mkdirSync(ASSETS_DIR, { recursive: true });
   const previousCategories = loadPreviousCategories();
-  const existingArticleRoutes = loadExistingArticleRoutes(previousCategories);
-  // Claim every existing route up front so new pages get suffixed
-  // instead of overwriting a published article's file.
-  for (const [pid, r] of existingArticleRoutes) {
-    usedRoutes.set(`/${r.routeCategory}/${r.routeSlug}/`, pid);
+  const { byNotionId: existingArticleRoutes, reservedRoutes } =
+    loadExistingArticleRoutes(previousCategories);
+  // Claim every existing route up front (including direct-commit articles
+  // without notion_id) so new pages get suffixed instead of overwriting them.
+  for (const [route, owner] of reservedRoutes) {
+    usedRoutes.set(route, owner);
   }
 
   // Auto-discover parent pages if not explicitly configured
@@ -900,7 +862,7 @@ async function main() {
   const categoriesManifest = [...activeCategoryDirs].map((dir) => ({
     dir,
     slug: CATEGORY_SLUG_MAP[dir] || dir.toLowerCase().replace(/\s+/g, "-"),
-    published: dir !== ARCHIVED_CATEGORY,
+    published: !UNPUBLISHED_CATEGORIES.has(dir),
   }));
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(categoriesManifest, null, 2), "utf-8");
   console.log(`\n📋 Categories manifest: ${categoriesManifest.map((c) => c.dir).join(", ")}`);

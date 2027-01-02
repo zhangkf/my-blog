@@ -5,7 +5,7 @@ pubDate: '2026-04-07'
 origin_date: '2026-04-07'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'nash-su-karpathy-llm-wiki'
 source: notion
 origin_author: 'nash_su'

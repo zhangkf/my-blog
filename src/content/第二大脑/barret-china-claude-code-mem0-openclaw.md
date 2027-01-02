@@ -5,7 +5,7 @@ pubDate: '2026-04-02'
 origin_date: '2026-04-02'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'barret-china-claude-code-mem0-openclaw'
 source: notion
 origin_author: 'Barret_China'

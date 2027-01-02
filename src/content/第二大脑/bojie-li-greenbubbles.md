@@ -5,7 +5,7 @@ pubDate: '2026-10-01'
 origin_date: '2026-10-01'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'bojie-li-greenbubbles'
 source: notion
 origin_author: 'bojie_li'

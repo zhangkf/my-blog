@@ -5,7 +5,7 @@ pubDate: '2026-07-08'
 origin_date: '2026-07-08'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'akshay-karpathy'
 source: notion
 origin_author: 'Akshay 🚀'

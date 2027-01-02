@@ -5,7 +5,7 @@ pubDate: '2026-02-20'
 origin_date: '2026-02-20'
 category: '第二大脑'
 archived: false
-route_category: '第二大脑'
+route_category: 'second-brain'
 route_slug: 'bitfish-agent-mem0-zep-letta'
 source: notion
 origin_author: 'bitfish'
