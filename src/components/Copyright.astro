@@ -27,6 +27,7 @@ const hasData = Boolean(author || title || url || publication);
 	class="haodu-copyright"
 	aria-label="文章出处"
 	hidden={!hasData}
+	data-pagefind-ignore
 	data-author={author}
 	data-title={title}
 	data-url={url}
