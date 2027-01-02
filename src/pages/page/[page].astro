@@ -1,0 +1,78 @@
+---
+import ArticleList from '../../components/ArticleList.astro';
+import BaseHead from '../../components/BaseHead.astro';
+import CategoryFilter from '../../components/CategoryFilter.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import Pagination from '../../components/Pagination.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { PAGE_SIZE, selectFeaturedPosts } from '../../lib/featured';
+import { getAllPublicPosts } from '../../lib/posts';
+
+export async function getStaticPaths({ paginate }: { paginate: Function }) {
+	const { allPosts, categoryCounts } = await getAllPublicPosts();
+	const { rest } = selectFeaturedPosts(allPosts);
+	const pages = paginate(rest, {
+		pageSize: PAGE_SIZE,
+		props: { totalCount: allPosts.length, categoryCounts },
+	});
+	// Page 1 is served at `/`
+	return pages.filter((entry: any) => entry.params.page !== '1');
+}
+
+const { page, totalCount, categoryCounts } = Astro.props as {
+	page: {
+		data: any[];
+		currentPage: number;
+		lastPage: number;
+	};
+	totalCount: number;
+	categoryCounts: any[];
+};
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`第 ${page.currentPage} 页 | ${SITE_TITLE}`}
+			description={SITE_DESCRIPTION}
+		/>
+		<style>
+			.page-header {
+				text-align: left;
+				margin-bottom: 1.2em;
+			}
+			.page-header h1 {
+				font-size: 2em;
+				margin: 0 0 0.15em;
+				color: var(--accent);
+			}
+			.page-header p {
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 0.92em;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="page-header">
+				<h1>好读</h1>
+				<p>全部 {totalCount} 篇 · 第 {page.currentPage} / {page.lastPage} 页</p>
+			</div>
+
+			<CategoryFilter categories={categoryCounts} totalCount={totalCount} />
+
+			<ArticleList items={page.data} showCategory={true} />
+
+			<Pagination
+				currentPage={page.currentPage}
+				totalPages={page.lastPage}
+				basePath="/"
+			/>
+		</main>
+		<Footer />
+	</body>
+</html>

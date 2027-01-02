@@ -16,7 +16,8 @@
     "test:e2e:headed": "playwright test --headed",
     "test:normalize": "node --test scripts/normalize-body.test.mjs",
     "test:markdown": "node --test scripts/markdown-emphasis.test.mjs",
-    "test:reading-time": "node --test scripts/reading-time.test.mjs"
+    "test:reading-time": "node --test scripts/reading-time.test.mjs",
+    "test:featured": "node --test scripts/featured.test.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.13",

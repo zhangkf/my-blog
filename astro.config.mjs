@@ -8,7 +8,7 @@ import { getContentRoute } from './scripts/content-routing.mjs';
 import fixCjkEmphasis from './scripts/remark-fix-cjk-emphasis.mjs';
 
 const site = 'https://haodu.kaifengzhang.com';
-const archivedPaths = new Set();
+const archivedPaths = new Set(['/second-brain/']);
 const categories = JSON.parse(fs.readFileSync('./src/notion-categories.json', 'utf-8'));
 for (const { dir, slug: categorySlug, published } of categories) {
 	if (published !== false) continue;
