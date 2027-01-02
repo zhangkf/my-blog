@@ -137,7 +137,8 @@ test('复制文字包含清晰排版、文章标题和原文链接', async ({ pa
 	await expect(page.locator('#qc-tip')).toHaveText('已复制文字');
 });
 
-test('二维码深链在分页模式定位并高亮跨页金句', async ({ page }) => {
+test('二维码深链在分页模式定位并高亮跨页金句', async ({ page, isMobile }) => {
+	test.skip(!isMobile, '分页模式深链定位仅在移动端启用');
 	await openLongArticle(page);
 	const { url, quote, expectedPage } = await makeCrossPageQuoteLink(page);
 
@@ -178,7 +179,8 @@ test('二维码深链在分页模式定位并高亮跨页金句', async ({ page 
 	expect(quote).toContain(reveal.text.trim());
 });
 
-test('滚动模式定位金句，无效定位器安全降级', async ({ page }) => {
+test('滚动模式定位金句，无效定位器安全降级', async ({ page, isMobile }) => {
+	test.skip(!isMobile, '依赖分页模式生成跨页金句深链，仅在移动端运行');
 	await openLongArticle(page);
 	const { url } = await makeCrossPageQuoteLink(page);
 	await page.evaluate(() => localStorage.setItem('haodu-paged', '0'));
@@ -228,7 +230,8 @@ test('跨出正文的选区不会生成金句卡入口', async ({ page }) => {
 	await expect(page.locator('#qc-bubble')).toBeHidden();
 });
 
-test('分页定位容忍微信 WebView 的目标坐标左偏', async ({ page }) => {
+test('分页定位容忍微信 WebView 的目标坐标左偏', async ({ page, isMobile }) => {
+	test.skip(!isMobile, '分页定位仅在移动端启用');
 	await openLongArticle(page);
 	const pageInfo = page.locator('#page-info');
 	const total = Number((await pageInfo.textContent())?.match(/\/\s*(\d+)/)?.[1]);

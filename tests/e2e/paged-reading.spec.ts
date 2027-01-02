@@ -2,6 +2,10 @@ import { expect, type Page, test } from '@playwright/test';
 
 const ARTICLE_CASES = [0, 1];
 
+test.beforeEach(({ isMobile }) => {
+	test.skip(!isMobile, '分页阅读仅在移动端启用');
+});
+
 async function openLongArticle(page: Page, articleIndex: number) {
 	await page.addInitScript(() => localStorage.setItem('haodu-paged', '0'));
 	await page.goto('/');
@@ -169,6 +173,7 @@ for (const articleIndex of ARTICLE_CASES) {
 	test(`mobile paged mode shows final text without blank or shifted last page: article ${articleIndex + 1}`, async ({ page }) => {
 		const { finalText } = await openLongArticle(page, articleIndex);
 		await enablePagedModeIfNeeded(page);
+		await waitForPageCount(page);
 		await expect.poll(() => indicatedPageCount(page)).toBe(await measuredContentPageCount(page));
 		await goToLastPage(page);
 
