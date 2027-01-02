@@ -32,6 +32,28 @@ const isArticle = variant === 'article';
 				</svg>
 				<kbd class="nav-search-kbd" aria-hidden="true">/</kbd>
 			</button>
+			<button
+				type="button"
+				class="nav-theme-btn"
+				data-theme-toggle
+				aria-label="切换到暗色模式"
+				title="切换亮/暗色模式"
+			>
+				<svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+				</svg>
+				<svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="4" />
+					<line x1="12" y1="2" x2="12" y2="4" />
+					<line x1="12" y1="20" x2="12" y2="22" />
+					<line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+					<line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+					<line x1="2" y1="12" x2="4" y2="12" />
+					<line x1="20" y1="12" x2="22" y2="12" />
+					<line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+					<line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+				</svg>
+			</button>
 		</div>
 	</nav>
 	{isArticle && (
@@ -53,6 +75,34 @@ const isArticle = variant === 'article';
 			))}
 			<span class="menu-divider"></span>
 			<a href="/about" class="menu-link">关于</a>
+			<span class="menu-divider"></span>
+			<button
+				type="button"
+				id="menu-theme-btn"
+				class="menu-theme-btn"
+				data-theme-toggle
+				aria-label="切换到暗色模式"
+			>
+				<span class="menu-theme-row">
+					<svg class="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+					</svg>
+					<svg class="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="4" />
+						<line x1="12" y1="2" x2="12" y2="4" />
+						<line x1="12" y1="20" x2="12" y2="22" />
+						<line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+						<line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+						<line x1="2" y1="12" x2="4" y2="12" />
+						<line x1="20" y1="12" x2="22" y2="12" />
+						<line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+						<line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+					</svg>
+					<span class="menu-theme-label">暗色模式</span>
+				</span>
+				<span class="menu-theme-note">19:30–07:00 自动暗黑</span>
+			</button>
+			<a href="/rss.xml" class="menu-rss-link">RSS 订阅</a>
 		</div>
 	)}
 </header>
@@ -137,6 +187,79 @@ const isArticle = variant === 'article';
 		border: 1px solid var(--border-faint);
 		border-radius: 3px;
 		background: var(--surface-accent);
+	}
+	.nav-theme-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		margin-left: 0.3em;
+		padding: 0;
+		border: 1px solid var(--border-light);
+		border-radius: 6px;
+		background: transparent;
+		color: rgb(var(--gray));
+		cursor: pointer;
+		transition: color 0.18s, background 0.18s, border-color 0.18s;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.nav-theme-btn:hover {
+		color: var(--accent);
+		background: var(--surface-hover);
+		border-color: var(--border-mid);
+	}
+	.theme-icon-sun {
+		display: none;
+	}
+	:global(html.dark-mode) .theme-icon-moon {
+		display: none;
+	}
+	:global(html.dark-mode) .theme-icon-sun {
+		display: inline-block;
+	}
+	.menu-theme-btn {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.18rem;
+		width: 100%;
+		padding: 0.55em 1.1em;
+		border: 0;
+		background: transparent;
+		color: rgb(var(--gray-dark));
+		font-family: inherit;
+		font-size: 0.9em;
+		text-align: left;
+		cursor: pointer;
+		box-sizing: border-box;
+		-webkit-tap-highlight-color: transparent;
+		transition: background 0.15s, color 0.15s;
+	}
+	.menu-theme-btn:hover {
+		background: var(--surface-hover);
+		color: var(--accent);
+	}
+	.menu-theme-row {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+	.menu-theme-note {
+		font-size: 0.74em;
+		color: rgb(var(--gray));
+		line-height: 1.3;
+	}
+	.menu-rss-link {
+		display: block;
+		padding: 0.35em 1.1em 0.5em;
+		font-size: 0.78em;
+		color: rgb(var(--gray));
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.menu-rss-link:hover {
+		color: var(--accent);
 	}
 	.menu-search-btn {
 		display: flex;
@@ -271,8 +394,18 @@ const isArticle = variant === 'article';
 		.nav-search-btn {
 			position: absolute;
 			top: 0.35em;
-			right: 0;
+			right: 44px;
 			min-width: 44px;
+			height: 44px;
+			margin-left: 0;
+			padding: 0;
+			border-color: transparent;
+		}
+		.nav-theme-btn {
+			position: absolute;
+			top: 0.35em;
+			right: 0;
+			width: 44px;
 			height: 44px;
 			margin-left: 0;
 			padding: 0;
@@ -300,6 +433,37 @@ const isArticle = variant === 'article';
 
 <script is:inline>
 	(function () {
+		function syncThemeButtons() {
+			var dark = document.documentElement.classList.contains('dark-mode');
+			var nextLabel = dark ? '切换到亮色模式' : '切换到暗色模式';
+			var buttons = document.querySelectorAll('[data-theme-toggle]');
+			for (var i = 0; i < buttons.length; i++) {
+				var btn = buttons[i];
+				btn.setAttribute('aria-label', nextLabel);
+				btn.setAttribute('title', nextLabel);
+				btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+				var labelEl = btn.querySelector('.menu-theme-label');
+				if (labelEl) labelEl.textContent = dark ? '亮色模式' : '暗色模式';
+			}
+		}
+
+		syncThemeButtons();
+		window.addEventListener('haodu:theme-change', syncThemeButtons);
+
+		var themeButtons = document.querySelectorAll('[data-theme-toggle]');
+		for (var i = 0; i < themeButtons.length; i++) {
+			themeButtons[i].addEventListener('click', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				if (window.__haoduTheme && typeof window.__haoduTheme.toggle === 'function') {
+					window.__haoduTheme.toggle();
+				} else {
+					document.documentElement.classList.toggle('dark-mode');
+					syncThemeButtons();
+				}
+			});
+		}
+
 		var toggle = document.getElementById('menu-toggle');
 		var panel = document.getElementById('menu-panel');
 		if (!toggle || !panel) return;            // non-article pages: no-op
